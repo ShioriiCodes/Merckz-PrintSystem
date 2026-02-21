@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "464325626451",
+    "project_id": "merckz-printsystem",
+    "storage_bucket": "merckz-printsystem.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:464325626451:android:193c0a8ea4d0af30fad4a6",
+        "android_client_info": {
+          "package_name": "com.merckz.printsystem"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "464325626451-95q9jdk73jp5kmpmiigq4tmn45gagfgs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDh0tlc0EyiA5xSNGy40496JIE-qY_9yPA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "464325626451-95q9jdk73jp5kmpmiigq4tmn45gagfgs.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
