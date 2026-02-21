@@ -1,0 +1,18 @@
+// Phase 6 — Copy this block into your existing firestore.rules.
+// Requires: isActiveUser(), isAdmin(), inMyBranch(branchId), myBranchId()
+
+match /auditLogs/{logId} {
+  allow read: if isActiveUser()
+    && (isAdmin() || inMyBranch(resource.data.branchId));
+
+  allow create: if isActiveUser()
+    && request.resource.data.actorUid == request.auth.uid
+    && request.resource.data.branchId == myBranchId()
+    && request.resource.data.actorRole in ["manager", "staff", "admin"]
+    && request.resource.data.action is string
+    && request.resource.data.entityType in ["order", "payment"]
+    && request.resource.data.orderId is string
+    && request.resource.data.message is string;
+
+  allow update, delete: if isAdmin();
+}

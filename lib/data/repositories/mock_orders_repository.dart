@@ -153,4 +153,26 @@ class MockOrdersRepository implements OrdersRepository {
       return null;
     }
   }
+
+  @override
+  Future<OrderModel> applyPaymentUpdate({
+    required String orderId,
+    required num newPaidAmount,
+    required num newBalance,
+    required String newPaymentStatus,
+    required DateTime updatedAt,
+  }) async {
+    final i = _orders.indexWhere((o) => o.id == orderId);
+    if (i < 0) throw StateError('Order not found: $orderId');
+    final order = _orders[i];
+    final status = _parsePaymentStatus(newPaymentStatus) ?? order.paymentStatus;
+    final updated = order.copyWith(
+      paidAmount: newPaidAmount.toDouble(),
+      balance: newBalance.toDouble(),
+      paymentStatus: status,
+      updatedAt: updatedAt,
+    );
+    _orders[i] = updated;
+    return updated;
+  }
 }

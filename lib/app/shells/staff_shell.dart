@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import '../screens/dashboard/branch_dashboard_screen.dart';
 import '../screens/orders/orders_list_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/reports/reports_home_screen.dart';
 
-/// Staff shell: Bottom nav — Orders, Profile.
+/// Staff shell: Bottom nav — Dashboard, Orders, Reports, Profile.
 class StaffShell extends StatefulWidget {
   const StaffShell({super.key});
 
@@ -14,7 +16,9 @@ class _StaffShellState extends State<StaffShell> {
   int _currentIndex = 0;
 
   static const List<Widget> _tabs = [
+    BranchDashboardScreen(),
     OrdersListScreen(),
+    ReportsHomeScreen(),
     ProfileScreen(),
   ];
 
@@ -25,19 +29,36 @@ class _StaffShellState extends State<StaffShell> {
         index: _currentIndex,
         children: _tabs,
       ),
-      bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: SafeArea(
+        top: false,
+        left: false,
+        right: false,
+        bottom: true,
+        child: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
         currentIndex: _currentIndex,
         onTap: (i) => setState(() => _currentIndex = i),
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
         items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.dashboard),
+            label: 'Dashboard',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.receipt_long),
             label: 'Orders',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.assessment),
+            label: 'Reports',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person),
             label: 'Profile',
           ),
         ],
+        ),
       ),
     );
   }

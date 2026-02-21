@@ -70,6 +70,13 @@ class AppTheme {
         bodyMedium: TextStyle(fontSize: 14, color: Color(0xFF4A5568)),
         bodySmall: TextStyle(fontSize: 12, color: Color(0xFF718096)),
       ),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: Colors.white,
+        selectedItemColor: Color(0xFF2D3748),
+        unselectedItemColor: Color(0xFF718096),
+        type: BottomNavigationBarType.fixed,
+        elevation: 0,
+      ),
     );
   }
 }

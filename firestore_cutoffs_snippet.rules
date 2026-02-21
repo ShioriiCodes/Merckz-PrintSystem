@@ -1,0 +1,14 @@
+// Phase 7 — Copy this block into your existing firestore.rules.
+// Requires: isActiveUser(), isAdmin(), inMyBranch(branchId), myBranchId(), isManager()
+
+match /cutoffs/{cutoffId} {
+  allow read: if isActiveUser()
+    && (isAdmin() || inMyBranch(resource.data.branchId));
+
+  allow create: if isActiveUser()
+    && isManager()
+    && request.resource.data.branchId == myBranchId()
+    && request.resource.data.createdByUid == request.auth.uid;
+
+  allow update, delete: if isAdmin();
+}

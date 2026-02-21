@@ -13,4 +13,14 @@ abstract class OrdersRepository {
   Future<OrderModel> updateOrder(OrderModel updated);
 
   Future<OrderModel?> getById(String id);
+
+  /// Apply payment update atomically.
+  /// TODO: Firestore — run inside transaction with payments subcollection write.
+  Future<OrderModel> applyPaymentUpdate({
+    required String orderId,
+    required num newPaidAmount,
+    required num newBalance,
+    required String newPaymentStatus,
+    required DateTime updatedAt,
+  });
 }

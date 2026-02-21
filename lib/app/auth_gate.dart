@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import '../core/utils/permissions.dart';
 import 'screens/auth/login_screen.dart';
 import 'shells/manager_shell.dart';
 import 'shells/staff_shell.dart';
 
-/// Demo role for UI routing (Phase 0/1 only).
-enum AppRole { manager, staff }
+export '../core/utils/permissions.dart' show AppRole;
 
-/// Mock auth state (UI only). Replace with Firebase Auth in Phase 2+.
+/// Mock auth state (UI only). Replace with Firebase Auth later.
 class AppAuthState extends ChangeNotifier {
   AppAuthState._();
   static final AppAuthState instance = AppAuthState._();

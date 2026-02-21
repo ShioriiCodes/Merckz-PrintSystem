@@ -1,16 +1,31 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/permissions.dart';
+import '../../../core/utils/session.dart';
+import '../../../core/utils/ui_feedback.dart';
 import '../../../data/services/orders_service_locator.dart';
 import '../../../domain/models/order_model.dart';
 import '../../widgets/app_scaffold.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/money_text.dart';
+import '../../widgets/role_guard.dart';
 import '../../widgets/status_chip.dart';
 import 'order_details_screen.dart';
 import 'create_order_screen.dart';
 
 /// Orders list: search, filters, sort, cards. Tap -> OrderDetailsScreen.
+/// Optional initial filters (e.g. from Dashboard quick actions).
 class OrdersListScreen extends StatefulWidget {
-  const OrdersListScreen({super.key});
+  const OrdersListScreen({
+    super.key,
+    this.initialStatus,
+    this.initialPaymentStatus,
+    this.initialSort,
+  });
+
+  final String? initialStatus;
+  final String? initialPaymentStatus;
+  final String? initialSort;
 
   @override
   State<OrdersListScreen> createState() => _OrdersListScreenState();
@@ -28,6 +43,9 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.initialStatus != null) _statusFilter = widget.initialStatus;
+    if (widget.initialPaymentStatus != null) _paymentFilter = widget.initialPaymentStatus;
+    if (widget.initialSort != null) _sortBy = widget.initialSort!;
     _load();
   }
 
@@ -65,6 +83,10 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
   }
 
   void _openCreate() async {
+    if (!Permissions.canCreateOrder(Session.role)) {
+      if (mounted) UiFeedback.showAppSnackBar(context, 'Not allowed', isError: true);
+      return;
+    }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const CreateOrderScreen(),
@@ -78,9 +100,12 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
     return AppScaffold(
       title: 'Orders',
       actions: [
-        IconButton(
-          icon: const Icon(Icons.add),
-          onPressed: _openCreate,
+        RoleGuard(
+          allowed: Permissions.canCreateOrder(Session.role),
+          child: IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: _openCreate,
+          ),
         ),
       ],
       child: Column(
@@ -147,7 +172,7 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
           const SizedBox(height: 16),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? const LoadingView()
                 : _orders.isEmpty
                     ? EmptyState(
                         message: 'No orders match your filters.',

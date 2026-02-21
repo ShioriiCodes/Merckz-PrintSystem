@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import '../../../core/utils/app_error.dart';
+import '../../../core/utils/permissions.dart';
+import '../../../core/utils/session.dart';
+import '../../../core/utils/ui_feedback.dart';
 import '../../../data/services/orders_service_locator.dart';
 import '../../../domain/models/order_model.dart';
 import '../../auth_gate.dart';
@@ -59,8 +63,10 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not pick images: $e')),
+        UiFeedback.showAppSnackBar(
+          context,
+          'Could not pick images: ${e is Exception ? e.toString() : e}',
+          isError: true,
         );
       }
     }
@@ -89,6 +95,14 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       OrderModel.paymentStatusFromAmount(_totalAmount, _paidAmount);
 
   Future<void> _submit() async {
+    if (!Permissions.canCreateOrder(Session.role) && widget.editOrder == null) {
+      if (mounted) UiFeedback.showAppSnackBar(context, 'Not allowed', isError: true);
+      return;
+    }
+    if (widget.editOrder != null && !Permissions.canUpdateOrder(Session.role)) {
+      if (mounted) UiFeedback.showAppSnackBar(context, 'Not allowed', isError: true);
+      return;
+    }
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
     try {
@@ -113,16 +127,31 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
         imageUrls: List.from(_imagePaths),
       );
       if (widget.editOrder != null) {
-        await ordersService.updateOrder(
+        final before = widget.editOrder!;
+        final updated = await ordersService.updateOrder(
           draft.copyWith(
-            id: widget.editOrder!.id,
-            createdAt: widget.editOrder!.createdAt,
+            id: before.id,
+            createdAt: before.createdAt,
           ),
         );
+        await auditLogsService.logOrderUpdated(before: before, after: updated);
+        if (mounted) UiFeedback.showAppSnackBar(context, 'Order updated');
       } else {
-        await ordersService.createOrder(draft);
+        final created = await ordersService.createOrder(draft);
+        await auditLogsService.logOrderCreated(created);
+        if (mounted) UiFeedback.showAppSnackBar(context, 'Order created');
       }
       if (mounted) Navigator.of(context).pop();
+    } on AppError catch (e) {
+      if (mounted) UiFeedback.showAppSnackBar(context, e.message, isError: true);
+    } catch (e) {
+      if (mounted) {
+        UiFeedback.showAppSnackBar(
+          context,
+          AppError.fromException(e, 'Could not save order').message,
+          isError: true,
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
